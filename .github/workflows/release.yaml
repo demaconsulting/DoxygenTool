@@ -1,3 +1,4 @@
+---
 name: Release
 
 on:
@@ -18,9 +19,9 @@ on:
         default: 'publish'
         type: choice
         options:
-        - none
-        - release
-        - publish
+          - none
+          - release
+          - publish
 
 jobs:
   build:
@@ -41,33 +42,33 @@ jobs:
     needs: build
 
     steps:
-    
-    - uses: actions/checkout@v7
 
-    - name: Setup dotnet
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.x
+      - uses: actions/checkout@v7
 
-    - name: Download Artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-artifacts
-        path: build-artifacts
+      - name: Setup dotnet
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.x
 
-    - name: Create release
-      if: ${{ inputs.publish == 'release' || inputs.publish == 'publish' }}
-      uses: ncipollo/release-action@v1
-      with:
-        artifacts: "build-artifacts/*.nupkg,build-artifacts/_manifest/spdx_2.2/*.*"
-        generateReleaseNotes: true
-        tag: ${{ inputs.version }}
+      - name: Download Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: build-artifacts
+          path: build-artifacts
 
-    - name: Publish to Nuget
-      if: ${{ inputs.publish == 'publish' }}
-      run: >
-        dotnet nuget push
-        build-artifacts/*.nupkg
-        --source "https://api.nuget.org/v3/index.json"
-        --api-key "${{ secrets.DEMACONSULTINGNUGETKEY }}"
+      - name: Create release
+        if: ${{ inputs.publish == 'release' || inputs.publish == 'publish' }}
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "build-artifacts/*.nupkg,build-artifacts/_manifest/spdx_2.2/*.*"
+          generateReleaseNotes: true
+          tag: ${{ inputs.version }}
+
+      - name: Publish to Nuget
+        if: ${{ inputs.publish == 'publish' }}
+        run: >
+          dotnet nuget push
+          build-artifacts/*.nupkg
+          --source "https://api.nuget.org/v3/index.json"
+          --api-key "${{ secrets.DEMACONSULTINGNUGETKEY }}"
