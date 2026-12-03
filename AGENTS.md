@@ -4,24 +4,26 @@ This document provides guidance for AI agents contributing to the DoxygenTool pr
 
 ## Project Overview
 
-DoxygenTool is a .NET tool wrapper for the Doxygen documentation generator. The project repackages Doxygen binaries for multiple platforms as a .NET global/local tool, allowing version control through .NET tool manifests.
+DoxygenTool is a .NET tool wrapper for the Doxygen documentation generator. The project repackages Doxygen binaries for
+multiple platforms as a .NET global/local tool, allowing version control through .NET tool manifests.
 
 ## Important Guidelines
 
 ### README.md Special Requirements
 
-**CRITICAL**: The README.md file is distributed in the NuGet package and must only contain absolute URLs. This is because:
+**CRITICAL**: The README.md file is distributed in the NuGet package and must only contain absolute URLs. This is
+because:
 
-* The README.md is included in the NuGet package
-* Relative links will not work when viewed from NuGet.org
-* Relative links will not work when the package is installed locally
+- The README.md is included in the NuGet package
+- Relative links will not work when viewed from NuGet.org
+- Relative links will not work when the package is installed locally
 
 When editing README.md:
 
-* Use only absolute URLs (e.g., `https://github.com/demaconsulting/DoxygenTool/blob/main/...`)
-* Do not use relative paths (e.g., `./file.md` or `../file.md`)
-* Use Markdown link reference format for better maintainability
-* All links should point to stable references (main branch or specific tags)
+- Use only absolute URLs (e.g., `https://github.com/demaconsulting/DoxygenTool/blob/main/...`)
+- Do not use relative paths (e.g., `./file.md` or `../file.md`)
+- Use Markdown link reference format for better maintainability
+- All links should point to stable references (main branch or specific tags)
 
 ### Quality Standards
 
@@ -33,9 +35,9 @@ All contributions must pass quality checks, run by the DEMA .NET tools in `.conf
 
 Run them through the scripts, which require a scope (see `pwsh ./<script> -Help`):
 
-* `pwsh ./fix.ps1 -Changed` applies the auto-fixers (YAML and Markdown formatting) and always exits 0
-* `pwsh ./lint.ps1 -Changed` runs the checks whose inputs changed while iterating
-* `pwsh ./lint.ps1 -All` runs every check once before the pull request
+- `pwsh ./fix.ps1 -Changed` applies the auto-fixers (YAML and Markdown formatting) and always exits 0
+- `pwsh ./lint.ps1 -Changed` runs the checks whose inputs changed while iterating
+- `pwsh ./lint.ps1 -All` runs every check once before the pull request
 
 `lint.ps1 -All` is the merge gate run by the Quality Checks job in `.github/workflows/build_on_push.yaml`.
 `scripts/ProjectScripts.psm1` holds the scoping logic the scripts share; it is copied verbatim from the Agents
@@ -57,14 +59,14 @@ The project uses automated CI testing in `.github/workflows/build.yaml`:
 
 1. **Build Job**: Builds the NuGet package on ubuntu-latest
 2. **Test Job**: Matrix tests the built package across:
-   * Operating Systems: ubuntu-latest, windows-latest
-   * .NET Versions: 8.x, 9.x, 10.x
+   - Operating Systems: ubuntu-latest, windows-latest
+   - .NET Versions: 8.x, 9.x, 10.x
 
 The test job verifies that the packaged Doxygen tool can be installed and executed correctly by:
 
-* Installing the tool as a local .NET tool
-* Running `doxygen --help` to verify basic functionality
-* Running `doxygen --version` to verify version information
+- Installing the tool as a local .NET tool
+- Running `doxygen --help` to verify basic functionality
+- Running `doxygen --version` to verify version information
 
 ## Build Process
 
@@ -77,18 +79,18 @@ The project uses a multi-stage build process:
 
 ## File Structure
 
-* `.github/` - CI/CD workflows, issue templates, and dependabot config
-* `pack/` - NuGet package source and build files
-* `scripts/ProjectScripts.psm1` - Shared scoping logic for the scripts (never edit it here)
-* `lint.ps1` - Lint checks (`-All` is the CI merge gate)
-* `fix.ps1` - Auto-fixers for YAML and Markdown formatting
-* `.textlint.yaml` - Spelling dictionary and configuration (TextLint)
-* `.lintmark.yaml` - Markdown linting rules (LintMark)
-* `.yamllint.yaml` - YAML linting rules (YamlLint)
-* `README.md` - Project documentation (must use absolute URLs only)
-* `CONTRIBUTING.md` - Contribution guidelines
-* `SECURITY.md` - Security policy
-* `CODE_OF_CONDUCT.md` - Community code of conduct
+- `.github/` - CI/CD workflows, issue templates, and dependabot config
+- `pack/` - NuGet package source and build files
+- `scripts/ProjectScripts.psm1` - Shared scoping logic for the scripts (never edit it here)
+- `lint.ps1` - Lint checks (`-All` is the CI merge gate)
+- `fix.ps1` - Auto-fixers for YAML and Markdown formatting
+- `.textlint.yaml` - Spelling dictionary and configuration (TextLint)
+- `.lintmark.yaml` - Markdown linting rules (LintMark)
+- `.yamllint.yaml` - YAML linting rules (YamlLint)
+- `README.md` - Project documentation (must use absolute URLs only)
+- `CONTRIBUTING.md` - Contribution guidelines
+- `SECURITY.md` - Security policy
+- `CODE_OF_CONDUCT.md` - Community code of conduct
 
 ## Common Tasks
 
@@ -96,8 +98,8 @@ The project uses a multi-stage build process:
 
 Dependencies are managed through:
 
-* `.github/dependabot.yml` - Automated dependency updates
-* `.config/dotnet-tools.json` - .NET tool dependencies
+- `.github/dependabot.yml` - Automated dependency updates
+- `.config/dotnet-tools.json` - .NET tool dependencies
 
 ### Updating Documentation
 
@@ -114,9 +116,9 @@ Dependencies are managed through:
 
 ## References
 
-* [Doxygen Official Site][doxygen]
-* [.NET Tools Documentation][dotnet-tools]
-* [NuGet Package Documentation][nuget]
+- [Doxygen Official Site][doxygen]
+- [.NET Tools Documentation][dotnet-tools]
+- [NuGet Package Documentation][nuget]
 
 [doxygen]: https://www.doxygen.nl/
 [dotnet-tools]: https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools
