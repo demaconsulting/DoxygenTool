@@ -31,8 +31,9 @@ jobs:
     - name: Insert Wrapper
       shell: bash
       run: |
-        wget https://github.com/demaconsulting/DotnetToolWrapper/releases/download/${{ inputs.wrapper }}/manifest.spdx.json
-        wget https://github.com/demaconsulting/DotnetToolWrapper/releases/download/${{ inputs.wrapper }}/DotnetToolWrapper.zip
+        WRAPPER_URL=https://github.com/demaconsulting/DotnetToolWrapper/releases/download/${{ inputs.wrapper }}
+        wget ${WRAPPER_URL}/manifest.spdx.json
+        wget ${WRAPPER_URL}/DotnetToolWrapper.zip
         unzip -o DotnetToolWrapper.zip -d DotnetToolWrapper
         cp DotnetToolWrapper/net8.0/*.* pack/tools/net8.0/any
         cp DotnetToolWrapper/net9.0/*.* pack/tools/net9.0/any
@@ -42,8 +43,9 @@ jobs:
       shell: bash
       run: |
         DOX=${{ inputs.doxygen }}
-        DOXU=${DOX//./_}
-        wget https://github.com/doxygen/doxygen/releases/download/Release_${DOXU}/doxygen-${{ inputs.doxygen }}.windows.x64.bin.zip -O doxygen-win-x64.zip
+        DOX_TAG=${DOX//./_}
+        DOXYGEN_URL=https://github.com/doxygen/doxygen/releases/download/Release_${DOX_TAG}
+        wget ${DOXYGEN_URL}/doxygen-${{ inputs.doxygen }}.windows.x64.bin.zip -O doxygen-win-x64.zip
         mkdir doxygen-win-x64
         unzip doxygen-win-x64.zip -d doxygen-win-x64
         mkdir pack/win-x64
@@ -54,10 +56,11 @@ jobs:
       shell: bash
       run: |
         DOX=${{ inputs.doxygen }}
-        DOXU=${DOX//./_}
-        wget https://github.com/doxygen/doxygen/releases/download/Release_${DOXU}/doxygen-${{ inputs.doxygen }}.linux.bin.tar.gz -O doxygen-linux-x64.tar.gz
+        DOX_TAG=${DOX//./_}
+        DOXYGEN_URL=https://github.com/doxygen/doxygen/releases/download/Release_${DOX_TAG}
+        wget ${DOXYGEN_URL}/doxygen-${{ inputs.doxygen }}.linux.bin.tar.gz -O doxygen-linux-x64.tar.gz
         mkdir doxygen-linux-x64
-        tar -xzvf doxygen-linux-x64.tar.gz -C doxygen-linux-x64
+        tar -x -z -v -f doxygen-linux-x64.tar.gz -C doxygen-linux-x64
         mkdir pack/linux-x64
         cp doxygen-linux-x64/*/bin/doxygen pack/linux-x64
         mkdir pack/docs
@@ -79,9 +82,11 @@ jobs:
       shell: bash
       run: |
         DOX=${{ inputs.doxygen }}
-        DOXU=${DOX//./_}
-        
-        dotnet spdx-tool run-workflow spdx-workflow.yaml doxygen-version=${{ inputs.doxygen }} doxygen-version_tag=${DOXU}
+        DOX_TAG=${DOX//./_}
+
+        dotnet spdx-tool run-workflow spdx-workflow.yaml \
+          doxygen-version=${{ inputs.doxygen }} \
+          doxygen-version_tag=${DOX_TAG}
 
     - name: Create Dotnet Tool
       run: |
