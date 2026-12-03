@@ -25,18 +25,27 @@ When editing README.md:
 
 ### Quality Standards
 
-All contributions must pass quality checks:
+All contributions must pass quality checks, run by the DEMA .NET tools in `.config/dotnet-tools.json`:
 
-1. **Spelling**: Run `npx cspell "**/*.md" "**/*.yaml" "**/*.yml" "**/*.json"`
-2. **Markdown Linting**: Run `npx markdownlint-cli "**/*.md"`
+1. **YAML**: YamlLint (`dotnet yamllint`), configured by `.yamllint.yaml`
+2. **Spelling**: TextLint (`dotnet textlint`), configured by `.textlint.yaml`
+3. **Markdown**: LintMark (`dotnet lintmark`), configured by `.lintmark.yaml`
 
-These checks are enforced in CI/CD through the Quality Checks job in `.github/workflows/build_on_push.yaml`.
+Run them through the scripts, which require a scope (see `pwsh ./<script> -Help`):
+
+* `pwsh ./fix.ps1 -Changed` applies the auto-fixers (YAML and Markdown formatting) and always exits 0
+* `pwsh ./lint.ps1 -Changed` runs the checks whose inputs changed while iterating
+* `pwsh ./lint.ps1 -All` runs every check once before the pull request
+
+`lint.ps1 -All` is the merge gate run by the Quality Checks job in `.github/workflows/build_on_push.yaml`.
+`scripts/ProjectScripts.psm1` holds the scoping logic the scripts share; it is copied verbatim from the Agents
+repository, so never edit it here. There is no `build.ps1`: packaging runs only in CI (see Build Process).
 
 ### Testing Changes
 
 When making changes:
 
-1. Follow the spelling and markdown linting rules
+1. Run `pwsh ./fix.ps1 -Changed`, then follow the YAML, spelling, and Markdown rules
 2. Test changes locally before committing
 3. Verify quality checks pass as part of testing
 4. For build-related changes, test the full build process
@@ -70,8 +79,12 @@ The project uses a multi-stage build process:
 
 * `.github/` - CI/CD workflows, issue templates, and dependabot config
 * `pack/` - NuGet package source and build files
-* `.cspell.json` - Spelling dictionary and configuration
-* `.markdownlint.json` - Markdown linting rules
+* `scripts/ProjectScripts.psm1` - Shared scoping logic for the scripts (never edit it here)
+* `lint.ps1` - Lint checks (`-All` is the CI merge gate)
+* `fix.ps1` - Auto-fixers for YAML and Markdown formatting
+* `.textlint.yaml` - Spelling dictionary and configuration (TextLint)
+* `.lintmark.yaml` - Markdown linting rules (LintMark)
+* `.yamllint.yaml` - YAML linting rules (YamlLint)
 * `README.md` - Project documentation (must use absolute URLs only)
 * `CONTRIBUTING.md` - Contribution guidelines
 * `SECURITY.md` - Security policy
@@ -90,7 +103,7 @@ Dependencies are managed through:
 
 1. Edit the relevant Markdown file
 2. Ensure README.md uses absolute URLs only
-3. Run spelling and linting checks
+3. Run `pwsh ./fix.ps1 -Changed` and `pwsh ./lint.ps1 -Changed`
 4. Verify all links work correctly
 
 ### Modifying Build Process

@@ -32,7 +32,7 @@ Feature requests are welcome! Please create an issue using the feature request t
 1. Fork the repository and create your branch from `main`
 2. Make your changes following the guidelines below
 3. Test your changes thoroughly
-4. Ensure all quality checks pass (spelling and markdown linting)
+4. Ensure all quality checks pass (YAML, spelling, and Markdown linting)
 5. Submit a pull request
 
 ## Development Guidelines
@@ -45,14 +45,18 @@ Feature requests are welcome! Please create an issue using the feature request t
 
 ### Quality Checks
 
-Before submitting a pull request, ensure your changes pass quality checks:
+The quality checks use .NET tools (YamlLint, TextLint, and LintMark) from the local tool manifest, so only the
+.NET SDK and PowerShell are needed. Before submitting a pull request, ensure your changes pass quality checks:
 
-```bash
-# Check spelling
-npx cspell "**/*.md" "**/*.yaml" "**/*.yml" "**/*.json"
+```pwsh
+# Restore the local .NET tools
+dotnet tool restore
 
-# Lint markdown files
-npx markdownlint-cli "**/*.md"
+# Apply the auto-fixers (YAML and Markdown formatting)
+pwsh ./fix.ps1 -All
+
+# Run every check (YAML, spelling, and Markdown), as CI does
+pwsh ./lint.ps1 -All
 ```
 
 ### Testing
@@ -67,7 +71,7 @@ When making changes to the tool wrapper or build process:
 
 All pull requests and pushes trigger automated testing via GitHub Actions:
 
-* **Quality Checks**: Spelling and markdown linting
+* **Quality Checks**: YAML, spelling, and Markdown linting (`pwsh ./lint.ps1 -All`)
 * **Build**: Creates the NuGet package on ubuntu-latest
 * **Package Testing**: Matrix tests across:
   * Operating Systems: ubuntu-latest, windows-latest
@@ -84,8 +88,10 @@ The package tests verify the tool can be installed and executed by running `doxy
 
 * `.github/` - GitHub workflows and issue templates
 * `pack/` - Package source files and build configuration
-* `.cspell.json` - Spelling configuration
-* `.markdownlint.json` - Markdown linting configuration
+* `lint.ps1` and `fix.ps1` - Lint checks and auto-fixers (run `pwsh ./lint.ps1 -Help` for the options)
+* `.textlint.yaml` - Spelling configuration (TextLint)
+* `.lintmark.yaml` - Markdown linting configuration (LintMark)
+* `.yamllint.yaml` - YAML linting configuration (YamlLint)
 
 ## Questions?
 
