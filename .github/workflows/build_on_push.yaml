@@ -6,19 +6,24 @@ jobs:
   quality-checks:
     name: Quality Checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+
+      - name: Setup dotnet
+        uses: actions/setup-dotnet@v6
         with:
-          node-version: '20'
-      
-      - name: Check Spelling
-        run: npx cspell "**/*.md" "**/*.yaml" "**/*.yml" "**/*.json"
-      
-      - name: Lint Markdown
-        run: npx markdownlint-cli "**/*.md"
+          dotnet-version: |
+            10.x
+
+      - name: Restore Tools
+        run: >
+          dotnet tool restore
+
+      - name: Run linters
+        shell: pwsh
+        run: ./lint.ps1 -All
   
   build:
     name: Build Artifacts
