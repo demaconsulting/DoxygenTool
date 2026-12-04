@@ -35,8 +35,8 @@ jobs:
           WRAPPER: ${{ inputs.wrapper }}
         run: |
           WRAPPER_URL="https://github.com/demaconsulting/DotnetToolWrapper/releases/download/${WRAPPER}"
-          wget ${WRAPPER_URL}/manifest.spdx.json
-          wget ${WRAPPER_URL}/DotnetToolWrapper.zip
+          wget "${WRAPPER_URL}/manifest.spdx.json"
+          wget "${WRAPPER_URL}/DotnetToolWrapper.zip"
           unzip -o DotnetToolWrapper.zip -d DotnetToolWrapper
           cp DotnetToolWrapper/net8.0/*.* pack/tools/net8.0/any
           cp DotnetToolWrapper/net9.0/*.* pack/tools/net9.0/any
