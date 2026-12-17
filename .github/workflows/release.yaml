@@ -64,6 +64,7 @@ jobs:
           artifacts: "build-artifacts/*.nupkg,build-artifacts/_manifest/spdx_2.2/*.*"
           generateReleaseNotes: true
           tag: ${{ inputs.version }}
+          prerelease: ${{ contains(inputs.version, '-') }}
 
       - name: Publish to Nuget
         if: ${{ inputs.publish == 'publish' }}
