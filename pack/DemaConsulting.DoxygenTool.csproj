@@ -4,4 +4,24 @@
         <NuspecFile>DemaConsulting.DoxygenTool.nuspec</NuspecFile>
         <NuspecProperties>version=$(Version)</NuspecProperties>
     </PropertyGroup>
+
+    <!--
+        SBOM: SbomMark embeds a CycloneDX and an SPDX SBOM when the package is packed. The build
+        (.github/workflows/build.yaml) passes DoxygenVersion and DoxygenTag, and downloads the files that the
+        decoration, the variable files and the wrapper SBOM name; packaging runs only in CI.
+    -->
+    <PropertyGroup>
+        <SbomMarkSupplier>DemaConsulting</SbomMarkSupplier>
+        <SbomMarkNamespaceBaseUri>https://DemaConsulting.com/DoxygenTool</SbomMarkNamespaceBaseUri>
+        <SbomMarkEmbedNotices>true</SbomMarkEmbedNotices>
+        <SbomMarkConformance>ntia-2021</SbomMarkConformance>
+        <SbomMarkDecorationFile>doxygen.decoration.yaml</SbomMarkDecorationFile>
+        <SbomMarkDecorationVariables>doxygen-version=$(DoxygenVersion);doxygen-tag=$(DoxygenTag)</SbomMarkDecorationVariables>
+        <SbomMarkVariableFile>../captures/doxygen-facts.json;../captures/versionmark-build.json;../captures/versionmark-probe-windows.json;../captures/versionmark-probe-linux.json</SbomMarkVariableFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.3.0" PrivateAssets="all" />
+        <SbomMarkInputSbom Include="../DotnetToolWrapper.spdx.json" Role="contained" />
+    </ItemGroup>
 </Project>

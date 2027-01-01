@@ -5,13 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       wrapper:
-        description: 'Wrapper version (1.3.0)'
+        description: 'Wrapper version (2.0.0)'
         required: true
       doxygen:
-        description: 'Doxygen version (1.16.1)'
+        description: 'Doxygen version (1.19.0)'
         required: true
       version:
-        description: 'Release version (1.16.1)'
+        description: 'Release version (1.19.0)'
         required: true
       publish:
         description: 'Release Type'
@@ -61,7 +61,7 @@ jobs:
         if: ${{ inputs.publish == 'release' || inputs.publish == 'publish' }}
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "build-artifacts/*.nupkg,build-artifacts/_manifest/spdx_2.2/*.*"
+          artifacts: "build-artifacts/*.nupkg,build-artifacts/sbom/*.json"
           generateReleaseNotes: true
           tag: ${{ inputs.version }}
           prerelease: ${{ contains(inputs.version, '-') }}

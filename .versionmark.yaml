@@ -1,0 +1,38 @@
+---
+# VersionMark configuration: the facts of the packaged Doxygen that only running it can tell, and the tools of the
+# build. The captures are variable files of the SBOM (pack/doxygen.decoration.yaml).
+#
+# The probe jobs of .github/workflows/build.yaml unpack the upstream Doxygen archive of their platform into probe/
+# and capture the doxygen-*-win or the doxygen-*-linux tools from 'doxygen -V':
+#   1.19.0 (a4bd8c88126c043d1f404932388b074646925085)
+#       with sqlite3 3.54.1 and clang support 21.1.8.
+# The names end in the platform because the captures of both platforms feed one SBOM, and the two builds link
+# different versions of clang. The build job captures the dotnet tool.
+tools:
+  doxygen-win:
+    command-win: probe\doxygen.exe -V
+    regex: '(?m)^(?<version>\d+\.\d+\.\d+) \('
+  doxygen-commit-win:
+    command-win: probe\doxygen.exe -V
+    regex: '\((?<version>[0-9a-f]{40})\)'
+  doxygen-sqlite3-win:
+    command-win: probe\doxygen.exe -V
+    regex: 'sqlite3 (?<version>\d+(\.\d+)+)'
+  doxygen-clang-win:
+    command-win: probe\doxygen.exe -V
+    regex: 'clang support (?<version>\d+(\.\d+)+)'
+  doxygen-linux:
+    command-linux: probe/doxygen -V
+    regex: '(?m)^(?<version>\d+\.\d+\.\d+) \('
+  doxygen-commit-linux:
+    command-linux: probe/doxygen -V
+    regex: '\((?<version>[0-9a-f]{40})\)'
+  doxygen-sqlite3-linux:
+    command-linux: probe/doxygen -V
+    regex: 'sqlite3 (?<version>\d+(\.\d+)+)'
+  doxygen-clang-linux:
+    command-linux: probe/doxygen -V
+    regex: 'clang support (?<version>\d+(\.\d+)+)'
+  dotnet:
+    command: dotnet --version
+    regex: '(?<version>\d+\.\d+\.\d+)'

@@ -1,0 +1,311 @@
+---
+schema: sbommark-decoration/1
+# The SBOM facts of the Doxygen that DemaConsulting.DoxygenTool repackages. Nothing here is typed per release:
+# - doxygen-version and doxygen-tag are inputs of the build (the release that it downloaded),
+# - the hashes of the archives are read from the downloaded archives (sha512-file),
+# - the versions of the vendored code come from Get-DoxygenFacts.ps1 (deps/ of the source archive),
+# - the commit and the versions of clang and sqlite3 come from the VersionMark captures of the probe jobs, which ran
+#   'doxygen -V' on each platform (.versionmark.yaml), and the .NET SDK version from the capture of the build job,
+# - the copyright and the license text come from docs/doxygen.1 and docs/LICENSE in the package.
+# What stays here is what does not change with a release: names, suppliers, licenses and the shape of the tree.
+# Doxygen's license is GPL-2.0-only: LICENSE is the GPL v2 text, and the manual links its license statement to the
+# GPL v2; no "or any later version" is granted anywhere.
+components:
+  # The upstream program, with the files that are not platform specific.
+  - id: doxygen
+    name: Doxygen
+    version: ${doxygen-version}
+    kind: application
+    supplier: {person: Dimitri van Heesch, url: "https://www.doxygen.nl/"}
+    manufacturer: {person: Dimitri van Heesch, url: "https://www.doxygen.nl/"}
+    license: GPL-2.0-only
+    concluded-license: GPL-2.0-only
+    license-text-file: docs/LICENSE
+    copyright-file: docs/doxygen.1
+    copyright-pattern: "Copyright Dimitri van Heesch"
+    description: >-
+      Documentation generator and static analysis tool for software source trees, built from commit
+      ${doxygen-commit-linux}.
+    homepage: "https://www.doxygen.nl/"
+    download: "https://github.com/doxygen/doxygen/releases/tag/Release_${doxygen-tag}"
+    source: "https://github.com/doxygen/doxygen"
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}
+    dependencies-complete: true
+    files: ["docs/LICENSE", "docs/doxygen.1", "docs/doxygen_manual-*.pdf"]
+
+  # One component per platform: the upstream archive that the binary came from, with the binary as its file.
+  - id: doxygen-win-x64
+    name: Doxygen windows.x64
+    version: ${doxygen-version}
+    kind: archive
+    supplier: {person: Dimitri van Heesch, url: "https://www.doxygen.nl/"}
+    license: GPL-2.0-only
+    concluded-license: GPL-2.0-only
+    copyright-file: docs/doxygen.1
+    copyright-pattern: "Copyright Dimitri van Heesch"
+    filename: doxygen-${doxygen-version}.windows.x64.bin.zip
+    hashes: {sha512-file: ../doxygen-win-x64.zip}
+    download:
+      "https://github.com/doxygen/doxygen/releases/download/Release_${doxygen-tag}/doxygen-${doxygen-version}.windows.x64.bin.zip"
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}?os=windows&arch=x64
+    dependencies-complete: true
+    files: ["win-x64/doxygen.exe"]
+  - id: doxygen-linux-x64
+    name: Doxygen linux
+    version: ${doxygen-version}
+    kind: archive
+    supplier: {person: Dimitri van Heesch, url: "https://www.doxygen.nl/"}
+    license: GPL-2.0-only
+    concluded-license: GPL-2.0-only
+    copyright-file: docs/doxygen.1
+    copyright-pattern: "Copyright Dimitri van Heesch"
+    filename: doxygen-${doxygen-version}.linux.bin.tar.gz
+    hashes: {sha512-file: ../doxygen-linux-x64.tar.gz}
+    download:
+      "https://github.com/doxygen/doxygen/releases/download/Release_${doxygen-tag}/doxygen-${doxygen-version}.linux.bin.tar.gz"
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}?os=linux&arch=x64
+    description: >-
+      Also links the system libraries zlib, ncurses (libtinfo), libstdc++ and glibc, which the package does not ship.
+    dependencies-complete: false
+    files: ["linux-x64/doxygen"]
+
+  # Clang: the Windows build ships libclang.dll, the Linux build links clang statically (another version). The
+  # upstream archives carry no LLVM license, so the build adds clang/LICENSE.TXT of the Windows version as
+  # docs/LLVM-LICENSE.TXT (the license is the same for both versions).
+  - id: libclang-win-x64
+    name: libclang
+    version: ${doxygen-clang-win}
+    kind: library
+    supplier: {organization: LLVM Project, url: "https://llvm.org/"}
+    license: Apache-2.0 WITH LLVM-exception
+    concluded-license: Apache-2.0 WITH LLVM-exception
+    homepage: "https://clang.llvm.org/"
+    source: "https://github.com/llvm/llvm-project"
+    purl: pkg:github/llvm/llvm-project@llvmorg-${doxygen-clang-win}
+    linkage: dynamic
+    dependencies-complete: false
+    files: ["win-x64/libclang.dll", "docs/LLVM-LICENSE.TXT"]
+  - id: libclang-linux-x64
+    name: libclang
+    version: ${doxygen-clang-linux}
+    kind: library
+    supplier: {organization: LLVM Project, url: "https://llvm.org/"}
+    license: Apache-2.0 WITH LLVM-exception
+    concluded-license: Apache-2.0 WITH LLVM-exception
+    homepage: "https://clang.llvm.org/"
+    source: "https://github.com/llvm/llvm-project"
+    purl: pkg:github/llvm/llvm-project@llvmorg-${doxygen-clang-linux}
+    description: Statically linked into linux-x64/doxygen.
+    linkage: static
+    dependencies-complete: false
+
+  # Code that Doxygen vendors under deps/ and builds into both binaries.
+  # The Windows build links the prebuilt libiconv of deps/iconv_winbuild statically (LIBICONV_STATIC); the Linux
+  # build uses the iconv of glibc.
+  - id: libiconv
+    name: GNU libiconv
+    version: ${libiconv-version}
+    kind: library
+    supplier: {organization: Free Software Foundation, url: "https://www.gnu.org/software/libiconv/"}
+    license: LGPL-2.0-or-later
+    concluded-license: LGPL-2.0-or-later
+    homepage: "https://www.gnu.org/software/libiconv/"
+    purl: pkg:generic/libiconv@${libiconv-version}
+    description: Prebuilt in deps/iconv_winbuild of Doxygen and linked statically into win-x64/doxygen.exe.
+    linkage: static
+    dependencies-complete: true
+  - id: sqlite3
+    name: SQLite
+    version: ${sqlite3-version}
+    kind: library
+    supplier: {person: D. Richard Hipp, url: "https://sqlite.org/"}
+    license: blessing
+    concluded-license: blessing
+    homepage: "https://sqlite.org/"
+    purl: pkg:generic/sqlite@${sqlite3-version}
+    linkage: static
+    dependencies-complete: true
+  - id: fmt
+    name: fmt
+    version: ${fmt-version}
+    kind: library
+    supplier: {person: Victor Zverovich, url: "https://fmt.dev/"}
+    license: MIT
+    concluded-license: MIT
+    source: "https://github.com/fmtlib/fmt"
+    purl: pkg:github/fmtlib/fmt@${fmt-version}
+    linkage: embedded-source
+    dependencies-complete: true
+  - id: spdlog
+    name: spdlog
+    version: ${spdlog-version}
+    kind: library
+    supplier: {person: Gabi Melman, url: "https://github.com/gabime/spdlog"}
+    license: MIT
+    concluded-license: MIT
+    source: "https://github.com/gabime/spdlog"
+    purl: pkg:github/gabime/spdlog@v${spdlog-version}
+    linkage: static
+    dependencies-complete: true
+  - id: nlohmann-json
+    name: JSON for Modern C++
+    version: ${nlohmann-json-version}
+    kind: library
+    supplier: {person: Niels Lohmann, url: "https://json.nlohmann.me/"}
+    license: MIT
+    concluded-license: MIT
+    source: "https://github.com/nlohmann/json"
+    purl: pkg:github/nlohmann/json@v${nlohmann-json-version}
+    linkage: embedded-source
+    dependencies-complete: true
+  - id: ghc-filesystem
+    name: ghc::filesystem
+    version: ${ghc-filesystem-version}
+    kind: library
+    supplier: {person: Steffen Schuemann, url: "https://github.com/gulrak/filesystem"}
+    license: MIT
+    concluded-license: MIT
+    source: "https://github.com/gulrak/filesystem"
+    purl: pkg:github/gulrak/filesystem@v${ghc-filesystem-version}
+    linkage: embedded-source
+    dependencies-complete: true
+  - id: cpp-base64
+    name: cpp-base64
+    version: ${cpp-base64-version}
+    kind: library
+    supplier: {person: René Nyffenegger, url: "https://github.com/ReneNyffenegger/cpp-base64"}
+    license: Zlib
+    concluded-license: Zlib
+    source: "https://github.com/ReneNyffenegger/cpp-base64"
+    purl: pkg:generic/cpp-base64@${cpp-base64-version}
+    linkage: static
+    dependencies-complete: true
+  - id: lodepng
+    name: LodePNG
+    version: ${lodepng-version}
+    kind: library
+    supplier: {person: Lode Vandevenne, url: "https://lodev.org/lodepng/"}
+    license: Zlib
+    concluded-license: Zlib
+    source: "https://github.com/lvandeve/lodepng"
+    purl: pkg:generic/lodepng@${lodepng-version}
+    linkage: static
+    dependencies-complete: true
+  - id: svgjs
+    name: SVG.js
+    version: ${svgjs-version}
+    kind: library
+    supplier: {person: Wout Fierens, url: "https://svgjs.dev/"}
+    license: MIT
+    concluded-license: MIT
+    source: "https://github.com/svgdotjs/svg.js"
+    purl: pkg:github/svgdotjs/svg.js@${svgjs-version}
+    description: Minified into svg.min.js, which Doxygen embeds and writes into generated HTML.
+    linkage: embedded-source
+    dependencies-complete: true
+
+  # Vendored code without an upstream version: the snapshot in deps/ of the Doxygen release is the identity.
+  - id: svgpan
+    name: SVGPan (modified)
+    version: ${svgpan-version}
+    kind: library
+    supplier: {person: Andrea Leofreddi, url: "https://github.com/aleofreddi/svgpan"}
+    license: BSD-2-Clause
+    concluded-license: BSD-2-Clause
+    source: "https://github.com/aleofreddi/svgpan"
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}#deps/svg
+    description: SVGPan ${svgpan-version}, heavily modified by Doxygen and minified into svg.min.js.
+    linkage: embedded-source
+    dependencies-complete: true
+  - id: mscgen
+    name: mscgen (with part of libgd)
+    version: ${doxygen-version}
+    kind: library
+    supplier: {person: Michael C McTernan, url: "https://www.mcternan.me.uk/mscgen/"}
+    license: GPL-2.0-or-later AND GD
+    concluded-license: GPL-2.0-or-later AND GD
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}#deps/libmscgen
+    description: The mscgen code that Doxygen maintains in deps/libmscgen of release ${doxygen-version}.
+    linkage: static
+    dependencies-complete: true
+  - id: tinydeflate
+    name: TinyDeflate
+    version: ${doxygen-version}
+    kind: library
+    supplier: {person: Joel Yliluoma, url: "https://github.com/bisqwit/TinyDeflate"}
+    license: Zlib
+    concluded-license: Zlib
+    source: "https://github.com/bisqwit/TinyDeflate"
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}#deps/TinyDeflate
+    description: The TinyDeflate snapshot in deps/TinyDeflate of Doxygen release ${doxygen-version}.
+    linkage: embedded-source
+    dependencies-complete: true
+  - id: libmd5
+    name: libmd5
+    version: ${doxygen-version}
+    kind: library
+    supplier: {person: Colin Plumb}
+    license: LicenseRef-libmd5-public-domain
+    concluded-license: LicenseRef-libmd5-public-domain
+    license-text: >-
+      This code was written by Colin Plumb in 1993, no copyright is claimed. This code is in the public domain;
+      do with it what you wish.
+    purl: pkg:github/doxygen/doxygen@Release_${doxygen-tag}#deps/libmd5
+    description: The MD5 code in deps/libmd5 of Doxygen release ${doxygen-version}.
+    linkage: static
+    dependencies-complete: true
+
+  # The toolchain that packed the package.
+  - id: dotnet-sdk
+    name: .NET SDK
+    version: ${dotnet}
+    kind: application
+    supplier: {organization: Microsoft Corporation, url: "https://dotnet.microsoft.com/"}
+    license: MIT
+    concluded-license: MIT
+    purl: pkg:generic/dotnet-sdk@${dotnet}
+    dependencies-complete: true
+
+relationships:
+  - from: subject
+    type: contains
+    to: doxygen
+    comment: "Doxygen ${doxygen-version} embedded into DemaConsulting.DoxygenTool"
+  - {from: doxygen, type: contains, to: doxygen-win-x64, comment: "Windows x64 binary of Doxygen ${doxygen-version}"}
+  - {from: doxygen, type: contains, to: doxygen-linux-x64, comment: "Linux x64 binary of Doxygen ${doxygen-version}"}
+  - from: doxygen-win-x64
+    type: contains
+    to: libclang-win-x64
+    comment: "doxygen.exe loads libclang.dll ${doxygen-clang-win}"
+  - from: doxygen-linux-x64
+    type: contains
+    to: libclang-linux-x64
+    comment: "clang ${doxygen-clang-linux} is linked statically"
+  - from: doxygen-win-x64
+    type: contains
+    to: libiconv
+    comment: "libiconv ${libiconv-version} is linked statically"
+  - {from: doxygen, type: contains, to: sqlite3}
+  - {from: doxygen, type: contains, to: fmt}
+  - {from: doxygen, type: contains, to: spdlog}
+  - {from: doxygen, type: contains, to: nlohmann-json}
+  - {from: doxygen, type: contains, to: ghc-filesystem}
+  - {from: doxygen, type: contains, to: cpp-base64}
+  - {from: doxygen, type: contains, to: lodepng}
+  - {from: doxygen, type: contains, to: svgjs}
+  - {from: doxygen, type: contains, to: svgpan}
+  - {from: doxygen, type: contains, to: mscgen}
+  - {from: doxygen, type: contains, to: tinydeflate}
+  - {from: doxygen, type: contains, to: libmd5}
+  - from: subject
+    type: depends-on
+    scope: build
+    to: dotnet-sdk
+    comment: ".NET SDK ${dotnet} used to package DemaConsulting.DoxygenTool"
+overrides:
+  # The wrapper comes from its own SBOM (SbomMarkInputSbom, role contained), which lists the files of its zip
+  # (net8.0/...), not of this package (tools/<tfm>/any/...), so claim the payload files here. Concluded licenses are
+  # not merged from an input SBOM, so state it.
+  - match: {name: DotnetToolWrapper}
+    files: ["tools/*/any/DemaConsulting.DotnetToolWrapper.*"]
+    concluded-license: MIT

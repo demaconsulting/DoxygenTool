@@ -57,8 +57,10 @@ When making changes:
 
 The project uses automated CI testing in `.github/workflows/build.yaml`:
 
-1. **Build Job**: Builds the NuGet package on ubuntu-latest
-2. **Test Job**: Matrix tests the built package across:
+1. **Probe Job**: Runs `doxygen -V` of the upstream archive natively on windows-latest and ubuntu-latest, and
+   captures the commit and the versions of clang and sqlite3 with VersionMark (`.versionmark.yaml`)
+2. **Build Job**: Builds the NuGet package, with its embedded SBOM, on ubuntu-latest
+3. **Test Job**: Matrix tests the built package across:
    - Operating Systems: ubuntu-latest, windows-latest
    - .NET Versions: 8.x, 9.x, 10.x
 
@@ -72,15 +74,23 @@ The test job verifies that the packaged Doxygen tool can be installed and execut
 
 The project uses a multi-stage build process:
 
-1. Downloads DotnetToolWrapper binaries
-2. Downloads Doxygen binaries for Windows and Linux
-3. Generates SBOM (Software Bill of Materials)
-4. Creates the NuGet package
+1. Probes the Doxygen binaries for the facts that only running them can tell (the probe job)
+2. Downloads the DotnetToolWrapper binaries and their SBOM (`DotnetToolWrapper.spdx.json`)
+3. Downloads the Doxygen binaries for Windows and Linux, and reads the versions of the code that Doxygen vendors
+   from its source archive (`pack/Get-DoxygenFacts.ps1`)
+4. Creates the NuGet package; SbomMark embeds its CycloneDX and SPDX SBOMs from `pack/doxygen.decoration.yaml`,
+   the captures, and the wrapper SBOM
+5. Verifies the SBOMs (`sbommark verify`, `sbommark check --profile ntia-2021`) and extracts them for the release
+
+The SBOM facts are never typed per release: when a Doxygen update changes the layout of its archives or of `deps/`,
+the harvest or the checks of the build fail, and the decoration or `pack/Get-DoxygenFacts.ps1` needs updating.
 
 ## File Structure
 
 - `.github/` - CI/CD workflows, issue templates, and dependabot config
-- `pack/` - NuGet package source and build files
+- `pack/` - NuGet package source and build files, including the SBOM decoration (`doxygen.decoration.yaml`) and
+  the harvest of the vendored versions (`Get-DoxygenFacts.ps1`)
+- `.versionmark.yaml` - The `doxygen -V` facts and build tools that VersionMark captures for the SBOM
 - `scripts/ProjectScripts.psm1` - Shared scoping logic for the scripts (never edit it here)
 - `lint.ps1` - Lint checks (`-All` is the CI merge gate)
 - `fix.ps1` - Auto-fixers for YAML and Markdown formatting

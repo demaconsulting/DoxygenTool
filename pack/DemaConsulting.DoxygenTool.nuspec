@@ -6,7 +6,7 @@
         <title>Doxygen Dotnet Tool</title>
         <authors>Dema Consulting</authors>
         <requireLicenseAcceptance>false</requireLicenseAcceptance>
-        <license type="expression">GPL-2.0-or-later</license>
+        <license type="expression">GPL-2.0-only</license>
         <readme>docs/README.md</readme>
         <icon>docs/Icon.png</icon>
         <projectUrl>https://github.com/demaconsulting/DoxygenTool</projectUrl>
@@ -21,9 +21,9 @@
     <files>
         <file src="../README.md" target="docs/README.md" />
         <file src="../Icon.png" target="docs/Icon.png" />
-        <file src="docs/**/*" target="docs" />
-        <file src="tools/**/*" target="tools" />
-        <file src="win-x64/**/*" target="win-x64" />
-        <file src="linux-x64/**/*" target="linux-x64" />
+        <file src="docs\**\*" target="docs" />
+        <file src="tools\**\*" target="tools" />
+        <file src="win-x64\**\*" target="win-x64" />
+        <file src="linux-x64\**\*" target="linux-x64" />
     </files>
 </package>

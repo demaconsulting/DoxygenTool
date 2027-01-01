@@ -47,13 +47,49 @@ words:
   - Dema
   - demaconsulting
   - DEMACONSULTINGNUGETKEY
+  - Dimitri
   - dotnettool
+  - Fierens
+  - fmtlib
+  - Gabi
+  - gabime
+  - gulrak
+  - Heesch
+  - Hipp
+  - Leofreddi
   - libclang
+  - libgd
+  - libiconv
+  - libmd
+  - libmscgen
+  - libstdc
+  - libtinfo
   - lintmark
+  - llvmorg
+  - lodepng
+  - Lohmann
+  - Melman
+  - mscgen
   - ncipollo
-  - NOASSERTION
+  - Niels
+  - nlohmann
+  - Nyffenegger
+  - René
+  - sbommark
+  - Schuemann
+  - Steffen
+  - svgdotjs
+  - svgjs
+  - svgpan
+  - Ternan
   - thirdparty
+  - tinydeflate
+  - Vandevenne
   - venv
+  - winbuild
+  - Wout
+  - Yliluoma
+  - Zverovich
 
 # Exclude common build artifacts, dependencies, and vendored third-party code
 ignorePaths:
@@ -73,4 +109,4 @@ ignorePaths:
   - "pack/win-x64/**"
   - "pack/linux-x64/**"
   - "pack/docs/**"
-  - "pack/_manifest/**"
+  - "pack/sbom/**"
