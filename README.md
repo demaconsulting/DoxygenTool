@@ -42,7 +42,7 @@ For information about reporting security vulnerabilities, please see our [Securi
 
 ## License
 
-This project is licensed under the GPL-2.0-or-later License - see the [LICENSE][license] file for details.
+This project is licensed under the GPL-2.0-only License - see the [LICENSE][license] file for details.
 
 [github-forks]: https://img.shields.io/github/forks/demaconsulting/DoxygenTool?style=plastic
 [github-stars]: https://img.shields.io/github/stars/demaconsulting/DoxygenTool?style=plastic
