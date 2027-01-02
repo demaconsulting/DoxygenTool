@@ -14,9 +14,11 @@ updates:
       - "dependencies"
       - "github-actions"
 
-  # NuGet dependencies
+  # NuGet dependencies (the tool manifest, and the SbomMark MSBuild extension of the pack project)
   - package-ecosystem: "nuget"
-    directory: "/"
+    directories:
+      - "/"
+      - "/pack"
     schedule:
       interval: "weekly"
     groups:
