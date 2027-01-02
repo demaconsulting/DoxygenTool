@@ -35,6 +35,8 @@ When editing README.md:
   `Apache-2.0 WITH LLVM-exception`).
 - DEMA Consulting redistributes the unmodified upstream release and makes no source offer of its own: the upstream
   repository linked from the README is the reference for the source.
+- Trust what upstream states, and record what it does not state as a gap (`dependencies-complete: false`, or a
+  recorded waiver with its reason). Do not deduce or reconstruct information that upstream does not provide.
 
 ### Quality Standards
 
