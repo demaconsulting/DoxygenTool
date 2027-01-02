@@ -6,7 +6,9 @@
 
 ## About
 
-DoxygenTool is a repackaging of the [Doxygen][doxygen-site] Documentation Generator as a [Dotnet tool][dotnet-tools].
+DoxygenTool is a repackaging of the [Doxygen][doxygen-site] Documentation Generator as a [Dotnet tool][dotnet-tools]. It
+contains the unmodified release binaries of the [Doxygen repository][doxygen-repo], where the source code of Doxygen is
+available.
 
 Doxygen is already available in numerous formats for [installation][doxygen-download].
 Packaging it as a Dotnet tool allows for multiple versions to be installed and cached on a system
@@ -51,6 +53,7 @@ This project is licensed under the GPL-2.0-only License - see the [LICENSE][lice
 [nuget-badge]: https://img.shields.io/nuget/v/DemaConsulting.DoxygenTool?style=plastic&logo=nuget
 [nuget-package]: https://www.nuget.org/packages/DemaConsulting.DoxygenTool
 [doxygen-site]: https://www.doxygen.nl/
+[doxygen-repo]: https://github.com/doxygen/doxygen
 [doxygen-download]: https://www.doxygen.nl/download.html
 [dotnet-tools]: https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools
 [dotnet-manifest]: https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools#install-a-local-tool
