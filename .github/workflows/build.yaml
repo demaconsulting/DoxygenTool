@@ -226,12 +226,17 @@ jobs:
             -p:DoxygenTag="${DOX//./_}" \
             -o .
 
+      # 'check' of a package reads its embedded CycloneDX SBOM; the release sidecars are checked in both formats.
       - name: Check SBOM
         shell: bash
         run: |
           dotnet sbommark verify pack/*.nupkg
           dotnet sbommark check pack/*.nupkg --profile ntia-2021
           dotnet sbommark extract pack/*.nupkg --output pack/sbom --format all
+          for SBOM in pack/sbom/*.json; do
+            dotnet sbommark verify pack/*.nupkg --sbom "$SBOM"
+            dotnet sbommark check "$SBOM" --profile ntia-2021
+          done
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7

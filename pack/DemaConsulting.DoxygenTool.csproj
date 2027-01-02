@@ -21,7 +21,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.3.0" PrivateAssets="all" />
+        <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.4.0" PrivateAssets="all" />
         <SbomMarkInputSbom Include="../DotnetToolWrapper.spdx.json" Role="contained" />
     </ItemGroup>
 </Project>
