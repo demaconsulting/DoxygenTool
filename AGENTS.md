@@ -24,6 +24,17 @@ When editing README.md:
 - Do not use relative paths (e.g., `./file.md` or `../file.md`)
 - Use Markdown link reference format for better maintainability
 - All links should point to stable references (main branch or specific tags)
+- The README must link the upstream [Doxygen repository](https://github.com/doxygen/doxygen), which is the reference
+  for the source code of the packaged binaries
+
+### License Policy
+
+- The package license (the nuspec `<license>` and the README) is the license of the bundled tool: Doxygen's
+  GPL-2.0-only. It is not a union of the licenses of everything Doxygen links or vendors.
+- The SBOM records every bundled component with its own license, including exceptions (for example
+  `Apache-2.0 WITH LLVM-exception`).
+- DEMA Consulting redistributes the unmodified upstream release and makes no source offer of its own: the upstream
+  repository linked from the README is the reference for the source.
 
 ### Quality Standards
 
